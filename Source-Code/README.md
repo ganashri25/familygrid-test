@@ -1,20 +1,26 @@
-# Source-Code/
+# FamilyGrid Mobile
 
-The Flutter application lives here. All `flutter` commands run from this folder.
+The Flutter Android app is in this directory. It has Home, Family, and Activity
+navigation and checks the backend API and PostgreSQL connection on its Home tab.
+
+## Run on Android
+
+Start PostgreSQL and the backend using the commands in the repository root
+README, then run:
 
 ```powershell
-cd Source-Code
 flutter pub get
-flutter run -d chrome --web-port=8080
-flutter run            # Android device / emulator
-flutter build apk --release
+flutter analyze
+flutter test
+flutter run
 ```
 
-## Starting a new project here
-
-If this folder is empty, scaffold the app in place:
+The Android emulator uses `http://10.0.2.2:8082` by default. For a physical
+device, set the API host to the development computer's LAN address:
 
 ```powershell
-flutter create . --project-name <your_app> --org com.example --platforms=android,web
+flutter run --dart-define=API_BASE_URL=http://<computer-lan-ip>:8082
 ```
+
+Use an HTTPS API URL for non-local deployments.
 

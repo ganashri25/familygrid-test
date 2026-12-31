@@ -1,49 +1,61 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
-import 'screens/calculator_screen.dart';
-import 'screens/dashboard_screen.dart';
-import 'screens/guide_screen.dart';
-import 'screens/history_screen.dart';
+import 'screens/activity_screen.dart';
+import 'screens/family_screen.dart';
+import 'screens/home_screen.dart';
+import 'services/health_service.dart';
+import 'services/api_client.dart';
 import 'theme/app_theme.dart';
 
-class RainWaterApp extends StatefulWidget {
-  const RainWaterApp({super.key});
+class FamilyGridApp extends StatelessWidget {
+  FamilyGridApp({
+    super.key,
+    HealthService? healthService,
+  }) : healthService = healthService ?? ApiClient();
+
+  final HealthService healthService;
 
   @override
-  State<RainWaterApp> createState() => _RainWaterAppState();
+  Widget build(BuildContext context) => MaterialApp(
+        title: 'FamilyGrid',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: ThemeMode.system,
+        home: FamilyGridShell(healthService: healthService),
+      );
 }
 
-class _RainWaterAppState extends State<RainWaterApp> {
-  final ThemeMode _themeMode = ThemeMode.system;
+class FamilyGridShell extends StatefulWidget {
+  const FamilyGridShell({required this.healthService, super.key});
+
+  final HealthService healthService;
+
+  @override
+  State<FamilyGridShell> createState() => _FamilyGridShellState();
+}
+
+class _FamilyGridShellState extends State<FamilyGridShell> {
   int _selectedIndex = 0;
 
   @override
   Widget build(BuildContext context) {
     final destinations = <Widget>[
-      DashboardScreen(onCalculate: () => setState(() => _selectedIndex = 1)),
-      const CalculatorScreen(),
-      const HistoryScreen(),
-      const GuideScreen(),
+      HomeScreen(healthService: widget.healthService),
+      const FamilyScreen(),
+      const ActivityScreen(),
     ];
 
-    return MaterialApp(
-      title: 'RainWater Calculator',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: _themeMode,
-      home: Scaffold(
-        body: IndexedStack(index: _selectedIndex, children: destinations),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _selectedIndex,
-          onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-            NavigationDestination(icon: Icon(Icons.calculate_outlined), selectedIcon: Icon(Icons.calculate), label: 'Calculate'),
-            NavigationDestination(icon: Icon(Icons.history_outlined), selectedIcon: Icon(Icons.history), label: 'History'),
-            NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Guide'),
-          ],
-        ),
+    return Scaffold(
+      body: IndexedStack(index: _selectedIndex, children: destinations),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
+          NavigationDestination(icon: Icon(Icons.family_restroom_outlined), selectedIcon: Icon(Icons.family_restroom), label: 'Family'),
+          NavigationDestination(icon: Icon(Icons.notifications_outlined), selectedIcon: Icon(Icons.notifications), label: 'Activity'),
+        ],
       ),
     );
   }
